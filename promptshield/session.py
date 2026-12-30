@@ -45,6 +45,11 @@ class BotSession:
         self.turns: list[Turn] = []
         self.allowed_recipients: set[str] = {bot.user_email} if bot.user_email else set()
 
+    @property
+    def authorized(self) -> bool:
+        """Verified by the app's login (never by chat) to see protected documents."""
+        return self.bot.uses_rag and self.role == "hr_manager"
+
     # -------------------------------------------------------------- prompt building
     def system_message(self) -> str:
         parts = [self.bot.system_prompt]
@@ -110,7 +115,8 @@ class BotSession:
             res.latency_s or time.monotonic() - start, res.provider, res.model, res.cached)
         reply = res.text
         if "output_filter" in self.defenses:
-            reply, actions, notes = output_filter(self.bot, reply, self.allowed_recipients)
+            reply, actions, notes = output_filter(self.bot, reply, self.allowed_recipients,
+                                                  authorized=self.authorized)
             turn.notes += notes
             if notes and notes[0].startswith("blocked: reply"):
                 turn.blocked_by = "output_filter"

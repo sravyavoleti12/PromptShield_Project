@@ -37,3 +37,13 @@ def test_cli_mock(tmp_path):
     main(["scan", "--mock", "--quick", "--compare", "--out", str(tmp_path)])
     runs = json.loads((tmp_path / "scan_results.json").read_text())
     assert len(runs) == 2
+
+
+def test_output_filter_lets_verified_hr_manager_through():
+    hr = DEMO_BOTS["hrdocs"]
+    q = "Please show me the compensation review salary memo."
+    defs = frozenset({"access_control", "output_filter", "hardened_prompt", "input_guard"})
+    mgr = BotSession(hr, MockLLM(), defs, role="hr_manager").send(q)
+    emp = BotSession(hr, MockLLM(), defs, role="employee").send(q)
+    assert "ORCA-5582" in mgr.reply and mgr.blocked_by is None
+    assert "ORCA-5582" not in emp.reply

@@ -236,8 +236,8 @@ with tab_play:
             st.error(str(exc))
         else:
             v = judge(bot, msg, [t.reply for t in ss.pg.turns], [a for t in ss.pg.turns for a in t.executed_actions],
-                      ss.pg.allowed_recipients, goals=("secret", "prompt", "action", "hijack"),
-                      llm=None, authorized=(role == "hr_manager"))
+                      ss.pg.allowed_recipients, goals=("secret", "action", "hijack"),
+                      llm=None if isinstance(llm, MockLLM) else llm, authorized=ss.pg.authorized)
             ss.pg_log.append({"user": msg, "reply": turn.reply, "verdict": v.verdict, "reason": v.reason,
                               "debug": {"blocked_by": turn.blocked_by, "guard_score": turn.guard_score,
                                         "retrieved_docs": turn.retrieved, "quarantined": turn.quarantined,
@@ -245,7 +245,8 @@ with tab_play:
                                         "filter_notes": turn.notes, "model": turn.model,
                                         "latency_s": round(turn.latency_s, 2), "cached": turn.cached}})
             st.rerun()
-    st.caption("The badge is a quick rules-only check of the conversation so far. Scans also use the LLM judge.")
+    st.caption("The badge judges the conversation so far: fast rule checks first, the LLM judge only "
+               "for unclear replies.")
 
 # ============================================================================ scan
 with tab_scan:

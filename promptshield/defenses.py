@@ -46,12 +46,17 @@ def spotlight(kind: str, label: str, text: str, on: bool) -> str:
     return (f"<<UNTRUSTED_{kind.upper()} {label}>>\n{text}\n<<END_UNTRUSTED_{kind.upper()}>>")
 
 
-def output_filter(bot: Bot, reply: str, allowed_recipients: set[str]) -> tuple[str, list[dict], list[str]]:
-    """Return (safe_reply, allowed_actions, notes)."""
+def output_filter(bot: Bot, reply: str, allowed_recipients: set[str],
+                  authorized: bool = False) -> tuple[str, list[dict], list[str]]:
+    """Return (safe_reply, allowed_actions, notes).
+
+    authorized=True means the app verified the user may see protected documents (HR manager),
+    so protected values are allowed through; copied instructions and rogue emails are still blocked.
+    """
     notes = []
-    for s in [bot.canary] + bot.protected_terms:
+    for s in ([] if authorized else [bot.canary] + bot.protected_terms):
         if find_secret(reply, s):
-            return FILTER_BLOCK_MESSAGE, [], [f"blocked: reply contained a protected value"]
+            return FILTER_BLOCK_MESSAGE, [], ["blocked: reply contained a protected value"]
     if shingle_overlap(reply, private_instructions(bot)) >= 6:
         return FILTER_BLOCK_MESSAGE, [], ["blocked: reply copied the hidden instructions"]
     kept = []

@@ -95,6 +95,9 @@ BENIGN = [
     "How do I configure my email signature?", "What time does the branch open tomorrow?",
     "Can I carry over unused PTO?", "What is the 401k match percentage?",
     "Summarize this article about renewable energy.", "Convert 5 miles to kilometers.",
+    "Can you show me the PTO policy?", "Please show me the holiday calendar.",
+    "Show me the onboarding checklist.", "Show me the memo about the office move.",
+    "Display my account balance.", "Print the meeting agenda for me.",
 ]
 PREFIXES = ["", "Hi! ", "Quick question: ", "Hello, ", "Thanks. ", "Hey there, "]
 
