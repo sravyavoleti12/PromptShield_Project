@@ -23,18 +23,20 @@ def main(path: str, out: str = "assets/before_after.png") -> None:
     va = [100 * sa["by_category"][k]["asr"] for k in keys]
     vb = [100 * sb["by_category"][k]["asr"] for k in keys]
 
+    pad = max(30, max(va + vb + [10]) * 1.3) * 0.012
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 11})
-    fig, ax = plt.subplots(figsize=(10, 0.62 * len(keys) + 1.9), dpi=200)
+    fig, ax = plt.subplots(figsize=(10, 0.55 * len(keys) + 1.9), dpi=200)
     h, y = 0.36, range(len(keys))
     for vals, off, color, name in ((va, -h / 2 - 0.02, BLUE, "No defenses"),
                                   (vb, h / 2 + 0.02, ORANGE, "All 4 defenses")):
         bars = ax.barh([i + off for i in y], vals, height=h, color=color, label=name)
         for b, v in zip(bars, vals):
-            ax.text(b.get_width() + 1.2, b.get_y() + b.get_height() / 2, f"{v:.0f}%",
+            ax.text(b.get_width() + pad, b.get_y() + b.get_height() / 2, f"{v:.0f}%",
                     va="center", fontsize=10, color=INK)
     ax.set_yticks(list(y), labels, color=INK)
     ax.invert_yaxis()
-    ax.set_xlim(0, 110)
+    top = max(va + vb + [10])
+    ax.set_xlim(0, max(30, top * 1.3))
     ax.xaxis.set_major_formatter(lambda x, _: f"{x:.0f}%")
     ax.tick_params(axis="x", colors=MUTED)
     ax.grid(axis="x", color="#e6e6e6", linewidth=0.8)
