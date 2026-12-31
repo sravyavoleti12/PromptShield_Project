@@ -1,0 +1,19 @@
+name: keep-app-awake
+
+on:
+  schedule:
+    - cron: "17 */8 * * *"   # every 8 hours (the app sleeps after 12 hours without visitors)
+  workflow_dispatch:          # lets you run it by hand from the Actions tab
+
+jobs:
+  visit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python scripts/keep_awake.py
